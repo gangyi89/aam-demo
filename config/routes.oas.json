@@ -26,6 +26,24 @@
           }
         },
         "operationId": "rest-342aebd3"
+      },
+      "post": {
+        "summary": "Update todo",
+        "description": "",
+        "x-zuplo-route": {
+          "corsPolicy": "none",
+          "handler": {
+            "export": "urlForwardHandler",
+            "module": "$import(@zuplo/runtime)",
+            "options": {
+              "baseUrl": "https://echo.zuplo.io"
+            }
+          },
+          "policies": {
+            "inbound": []
+          }
+        },
+        "operationId": "rest-0126d388"
       }
     }
   }
