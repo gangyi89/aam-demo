@@ -2,8 +2,15 @@
   "openapi": "3.1.0",
   "info": {
     "version": "1.0.0",
-    "title": "My Zuplo API"
+    "title": "My Zuplo API",
+    "description": "A simple to-do API for listing, creating, reading, updating and deleting todos."
   },
+  "tags": [
+    {
+      "name": "Todos",
+      "description": "Create and manage todo items."
+    }
+  ],
   "paths": {
     "/todos": {
       "x-zuplo-path": {
@@ -11,14 +18,53 @@
       },
       "get": {
         "summary": "Get all todos",
-        "description": "",
+        "description": "Returns all todo items.",
+        "tags": ["Todos"],
+        "responses": {
+          "200": {
+            "description": "The list of todos.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Todo"
+                  }
+                },
+                "examples": {
+                  "todos": {
+                    "summary": "Two todos",
+                    "value": [
+                      {
+                        "id": 1,
+                        "title": "Buy groceries",
+                        "completed": false,
+                        "userId": 1
+                      },
+                      {
+                        "id": 2,
+                        "title": "Book dentist appointment",
+                        "completed": true,
+                        "userId": 1
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        },
         "x-zuplo-route": {
+          "label": "Get all todos",
           "corsPolicy": "none",
           "handler": {
             "export": "urlForwardHandler",
             "module": "$import(@zuplo/runtime)",
             "options": {
-              "baseUrl": "https://echo.zuplo.io"
+              "baseUrl": "${env.BASE_URL}"
             }
           },
           "policies": {
@@ -28,15 +74,56 @@
         "operationId": "rest-342aebd3"
       },
       "post": {
-        "summary": "Update todo",
-        "description": "",
+        "summary": "Add todo",
+        "description": "Creates a new todo item and returns it with its assigned id.",
+        "tags": ["Todos"],
+        "requestBody": {
+          "description": "The todo to create.",
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTodo"
+              },
+              "examples": {
+                "newTodo": {
+                  "summary": "A new todo",
+                  "value": {
+                    "title": "Buy groceries",
+                    "completed": false,
+                    "userId": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The todo was created.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Todo"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        },
         "x-zuplo-route": {
+          "label": "Add todo",
           "corsPolicy": "none",
           "handler": {
             "export": "urlForwardHandler",
             "module": "$import(@zuplo/runtime)",
             "options": {
-              "baseUrl": "https://echo.zuplo.io"
+              "baseUrl": "${env.BASE_URL}"
             }
           },
           "policies": {
@@ -44,6 +131,303 @@
           }
         },
         "operationId": "rest-0126d388"
+      }
+    },
+    "/todos/{id}": {
+      "x-zuplo-path": {
+        "pathMode": "open-api"
+      },
+      "get": {
+        "summary": "Get todo",
+        "description": "Returns a single todo item by its id.",
+        "tags": ["Todos"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/TodoId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The requested todo.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Todo"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        },
+        "x-zuplo-route": {
+          "label": "Get todo",
+          "corsPolicy": "none",
+          "handler": {
+            "export": "urlForwardHandler",
+            "module": "$import(@zuplo/runtime)",
+            "options": {
+              "baseUrl": "${env.BASE_URL}"
+            }
+          },
+          "policies": {
+            "inbound": []
+          }
+        },
+        "operationId": "rest-b6ecc76c"
+      },
+      "put": {
+        "summary": "Update todo",
+        "description": "Updates an existing todo item. Send at least one field to change.",
+        "tags": ["Todos"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/TodoId"
+          }
+        ],
+        "requestBody": {
+          "description": "The fields to update.",
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateTodo"
+              },
+              "examples": {
+                "markCompleted": {
+                  "summary": "Mark a todo as completed",
+                  "value": {
+                    "completed": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The updated todo.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Todo"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        },
+        "x-zuplo-route": {
+          "label": "Update todo",
+          "corsPolicy": "none",
+          "handler": {
+            "export": "urlForwardHandler",
+            "module": "$import(@zuplo/runtime)",
+            "options": {
+              "baseUrl": "${env.BASE_URL}"
+            }
+          },
+          "policies": {
+            "inbound": []
+          }
+        },
+        "operationId": "rest-7c1e94d2"
+      },
+      "delete": {
+        "summary": "Delete todo",
+        "description": "Permanently deletes a todo item.",
+        "tags": ["Todos"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/TodoId"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The todo was deleted."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        },
+        "x-zuplo-route": {
+          "label": "Delete todo",
+          "corsPolicy": "none",
+          "handler": {
+            "export": "urlForwardHandler",
+            "module": "$import(@zuplo/runtime)",
+            "options": {
+              "baseUrl": "${env.BASE_URL}"
+            }
+          },
+          "policies": {
+            "inbound": []
+          }
+        },
+        "operationId": "rest-0477f06a"
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "TodoId": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "description": "The unique id of the todo.",
+        "schema": {
+          "type": "integer"
+        },
+        "example": 1
+      }
+    },
+    "schemas": {
+      "Todo": {
+        "type": "object",
+        "description": "A todo item.",
+        "required": ["id", "title", "completed", "userId"],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "The unique id of the todo.",
+            "examples": [1]
+          },
+          "title": {
+            "type": "string",
+            "description": "What needs to be done.",
+            "examples": ["Buy groceries"]
+          },
+          "completed": {
+            "type": "boolean",
+            "description": "Whether the todo is done.",
+            "examples": [false]
+          },
+          "userId": {
+            "type": "integer",
+            "description": "The id of the user who owns the todo.",
+            "examples": [1]
+          }
+        }
+      },
+      "CreateTodo": {
+        "type": "object",
+        "description": "The fields accepted when creating a todo.",
+        "required": ["title", "userId"],
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What needs to be done."
+          },
+          "completed": {
+            "type": "boolean",
+            "default": false,
+            "description": "Whether the todo is done."
+          },
+          "userId": {
+            "type": "integer",
+            "description": "The id of the user who owns the todo."
+          }
+        }
+      },
+      "UpdateTodo": {
+        "type": "object",
+        "description": "The fields accepted when updating a todo.",
+        "minProperties": 1,
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What needs to be done."
+          },
+          "completed": {
+            "type": "boolean",
+            "description": "Whether the todo is done."
+          },
+          "userId": {
+            "type": "integer",
+            "description": "The id of the user who owns the todo."
+          }
+        }
+      },
+      "Problem": {
+        "type": "object",
+        "description": "Error details in the Problem Details format (RFC 9457).",
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "A URI reference identifying the problem type."
+          },
+          "title": {
+            "type": "string",
+            "description": "A short summary of the problem."
+          },
+          "status": {
+            "type": "integer",
+            "description": "The HTTP status code."
+          },
+          "detail": {
+            "type": "string",
+            "description": "An explanation specific to this occurrence."
+          },
+          "instance": {
+            "type": "string",
+            "description": "A URI reference identifying this occurrence."
+          }
+        }
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "description": "The request was invalid.",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "No todo exists with the given id.",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      },
+      "InternalServerError": {
+        "description": "An unexpected error occurred.",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
       }
     }
   }
